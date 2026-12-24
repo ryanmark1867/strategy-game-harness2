@@ -1,4 +1,4 @@
-// Zero-dependency static server for Europe Aflame
+// Zero-dependency static server for Europe Aflame2
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +39,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Europe Aflame running at http://localhost:${PORT}`);
+  console.log(`Europe Aflame2 running at http://localhost:${PORT}`);
   console.log('Press Ctrl+C to stop.');
 });

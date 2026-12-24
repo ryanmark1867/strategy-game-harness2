@@ -18,7 +18,7 @@ import { runAICombat, runAITurn } from './ai.js';
 import { MapRenderer } from './renderer.js';
 
 const map = generateMap();
-console.info(`[Europe Aflame] Map generated: ${map.cols}x${map.rows}, Belgium = ${map.belgiumCount} hexes.`);
+console.info(`[Europe Aflame2] Map generated: ${map.cols}x${map.rows}, Belgium = ${map.belgiumCount} hexes.`);
 
 const canvas = document.getElementById('map-canvas');
 const renderer = new MapRenderer(canvas, map);

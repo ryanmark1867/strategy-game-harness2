@@ -1,4 +1,4 @@
-# Europe Aflame
+# Europe Aflame2
 
 A browser-based WW2 European theater hex-grid strategy game built with vanilla HTML, CSS, Canvas, and ES modules (no bundler or external dependencies).
 
