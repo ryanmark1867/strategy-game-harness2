@@ -556,6 +556,48 @@ html, body {
 
 .hidden { display: none !important; }
 
+#battle-royale-box {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.btn-royale {
+  background: linear-gradient(180deg, #b83a34 0%, #872520 100%);
+  border: 1px solid #e06a64;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 7px 10px;
+}
+.btn-royale:hover { filter: brightness(1.1); }
+
+.ghost-card {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: rgba(217, 164, 65, 0.08);
+}
+
+.diplomacy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.diplo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.diplo-left { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.diplo-side { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+
 @media (max-width: 780px) {
   .setup-grid { grid-template-columns: 1fr; }
   .build-grid { grid-template-columns: repeat(2, 1fr); }

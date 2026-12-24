@@ -15,12 +15,15 @@ export function createUnit(typeId, owner, col, row) {
     domain: def.domain,
     col,
     row,
+    originCol: col,
+    originRow: row,
     atk: def.atk,
     def: def.def,
     maxAtk: def.atk,
     maxDef: def.def,
     move: def.move,
     movesLeft: def.move,
+    hasMoved: false,
     hasAttacked: false,
   };
 }

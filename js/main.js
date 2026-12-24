@@ -5,13 +5,16 @@ import {
   advancePhase,
   areEnemies,
   createNewGame,
+  declareWar,
   formatDate,
+  getBattleRoyaleAttackers,
   getEnemyUnitsAdjacent,
   getPowerSummary,
   getReachableHexes,
   getUnitsAt,
   moveUnit,
   queueBuild,
+  resolveBattleRoyale,
   resolveCombat,
 } from './engine.js';
 import { runAICombat, runAITurn } from './ai.js';
@@ -44,6 +47,10 @@ const elPhase = document.getElementById('hud-phase');
 const elBrp = document.getElementById('hud-brp');
 const elBtnPhase = document.getElementById('btn-phase');
 const elBtnBuild = document.getElementById('btn-build');
+const elBtnDiplomacy = document.getElementById('btn-diplomacy');
+const elBattleRoyaleBox = document.getElementById('battle-royale-box');
+const elBattleRoyaleSummary = document.getElementById('battle-royale-summary');
+const elBtnBattleRoyale = document.getElementById('btn-battle-royale');
 const elHexTitle = document.getElementById('hex-title');
 const elHexCoords = document.getElementById('hex-coords');
 const elHexMeta = document.getElementById('hex-meta');
@@ -128,6 +135,7 @@ function renderHUD() {
   const isPlayerTurn = state.activePower === state.playerPower && !aiRunning;
   elBtnPhase.disabled = !isPlayerTurn;
   elBtnBuild.disabled = !isPlayerTurn || state.phase !== 'MOVEMENT';
+  elBtnDiplomacy.disabled = !isPlayerTurn;
   if (state.phase === 'MOVEMENT') {
     elBtnPhase.textContent = 'To Combat Phase';
     elBtnPhase.classList.remove('combat-btn');
@@ -145,11 +153,14 @@ function renderSidebar() {
     elHexTitle.textContent = h.city ? `${h.city.name}${h.city.isCapital ? ' ★' : ''}` : tdef.name;
     elHexCoords.textContent = `${h.col},${h.row}`;
     const ownerName = h.owner ? (FACTIONS[h.owner]?.name || h.owner) : 'Open Water';
-    elHexMeta.textContent = `${tdef.name}${h.isPort ? ' · Port' : ''} · ${ownerName} · Move cost: ${tdef.cost}`;
+    const railTag = h.hasRail ? ` · Rail (${h.railGauge})` : '';
+    const shoreTag = h.isShore ? ' · Shore' : '';
+    elHexMeta.textContent = `${tdef.name}${h.isPort ? ' · Port' : shoreTag}${railTag} · ${ownerName} · Move cost: ${tdef.cost}`;
 
     const stack = getUnitsAt(state, h.col, h.row);
+    const ghostsHere = (state.buildQueue || []).filter((g) => g.col === h.col && g.row === h.row);
     elStackList.innerHTML = '';
-    if (stack.length === 0) {
+    if (stack.length === 0 && ghostsHere.length === 0) {
       elStackList.innerHTML = '<div class="muted">No units in this hex.</div>';
     } else {
       for (const u of stack) {
@@ -184,12 +195,43 @@ function renderSidebar() {
         });
         elStackList.appendChild(card);
       }
+      for (const g of ghostsHere) {
+        const f = FACTIONS[g.owner] || FACTIONS.NEUTRAL;
+        const def = UNIT_TYPES[g.type];
+        const card = document.createElement('div');
+        card.className = 'unit-card ghost-card';
+        card.innerHTML = `
+          <div class="unit-badge" style="background:${f.counterBg}; border:2px dashed #ffd447;">
+            <span>${def.short}</span>
+            <span class="nums">T-${g.turnsLeft}</span>
+          </div>
+          <div class="unit-info">
+            <div class="unit-name">${f.name} ${def.name} (Building)</div>
+            <div class="unit-sub">Arrives in ${g.turnsLeft} month${g.turnsLeft > 1 ? 's' : ''}</div>
+          </div>
+        `;
+        elStackList.appendChild(card);
+      }
+    }
+
+    // Battle Royale check
+    if (state.phase === 'COMBAT' && state.activePower === state.playerPower && !aiRunning) {
+      const br = getBattleRoyaleAttackers(state, h.col, h.row, state.activePower);
+      if (br.attackers.length >= 2) {
+        elBattleRoyaleSummary.textContent = `${br.attackers.length} friendly (${br.totalAtk} ATK) vs ${br.defenders.length} enemy (${br.totalDef} DEF)`;
+        elBattleRoyaleBox.classList.remove('hidden');
+      } else {
+        elBattleRoyaleBox.classList.add('hidden');
+      }
+    } else {
+      elBattleRoyaleBox.classList.add('hidden');
     }
   } else {
     elHexTitle.textContent = 'Select a Hex';
     elHexCoords.textContent = '';
     elHexMeta.textContent = 'Click a hex to inspect terrain, city, and stacked units.';
     elStackList.innerHTML = '';
+    elBattleRoyaleBox.classList.add('hidden');
   }
 
   // Major Power summary
@@ -280,7 +322,7 @@ function openBuildModal() {
     card.innerHTML = `
       <div class="b-name">${def.name}</div>
       <div class="b-meta">${def.domain.toUpperCase()} · ${def.atk}-${def.def}-${def.move}</div>
-      <div class="b-cost">${def.cost} BRP</div>
+      <div class="b-cost">${def.cost} BRP · ${def.buildTurns || 2} mo</div>
     `;
     if (canAfford) {
       card.addEventListener('click', () => {
@@ -429,7 +471,6 @@ function handleLeftClick(clientX, clientY) {
     if (res.ok) {
       state.buildModeType = null;
       state.selectedHex = { col: hc.col, row: hc.row };
-      state.selectedUnitId = res.unit.id;
       renderAll();
     }
     return;
@@ -490,7 +531,49 @@ document.getElementById('btn-menu').addEventListener('click', () => {
 document.getElementById('btn-help').addEventListener('click', () => {
   document.getElementById('modal-help').classList.remove('hidden');
 });
+function openDiplomacyModal() {
+  const modal = document.getElementById('modal-diplomacy');
+  const box = document.getElementById('diplomacy-list');
+  box.innerHTML = '';
+  const powers = [...MAJOR_POWERS, 'NEUTRAL'];
+  for (const pid of powers) {
+    const f = FACTIONS[pid];
+    const side = state.alliances[pid] || 'NEUTRAL';
+    const row = document.createElement('div');
+    row.className = 'diplo-row';
+    const canDeclare = pid !== state.playerPower && side === 'NEUTRAL' && state.activePower === state.playerPower;
+    row.innerHTML = `
+      <div class="diplo-left"><span class="swatch" style="background:${f.color}"></span>${f.name}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="diplo-side">${side}</span>
+        ${canDeclare ? `<button class="btn btn-small btn-royale" data-war="${pid}">Declare War</button>` : ''}
+      </div>
+    `;
+    box.appendChild(row);
+  }
+  for (const btn of box.querySelectorAll('[data-war]')) {
+    btn.addEventListener('click', () => {
+      declareWar(state, state.playerPower, btn.dataset.war);
+      openDiplomacyModal();
+      recomputeHighlights();
+      renderAll();
+    });
+  }
+  modal.classList.remove('hidden');
+}
+
 document.getElementById('btn-build').addEventListener('click', openBuildModal);
+elBtnDiplomacy.addEventListener('click', openDiplomacyModal);
+elBtnBattleRoyale.addEventListener('click', () => {
+  if (!state.selectedHex || state.phase !== 'COMBAT' || state.activePower !== state.playerPower) return;
+  const res = resolveBattleRoyale(state, state.selectedHex.col, state.selectedHex.row, state.activePower);
+  if (res.ok) {
+    state.armedUnitId = null;
+    recomputeHighlights();
+    renderAll();
+    checkVictoryUI();
+  }
+});
 document.getElementById('btn-phase').addEventListener('click', () => {
   if (state.activePower !== state.playerPower || aiRunning) return;
   advancePhase(state);

@@ -144,6 +144,7 @@ export const UNIT_TYPES = {
     def: 5,
     move: 3,
     cost: 10,
+    buildTurns: 1,
     symbol: 'infantry',
     desc: 'Backbone ground formation. Strong on defence.',
   },
@@ -156,6 +157,7 @@ export const UNIT_TYPES = {
     def: 5,
     move: 5,
     cost: 18,
+    buildTurns: 2,
     symbol: 'armour',
     desc: 'Fast mechanized spearhead with high attack.',
   },
@@ -168,8 +170,9 @@ export const UNIT_TYPES = {
     def: 3,
     move: 2,
     cost: 14,
+    buildTurns: 2,
     symbol: 'artillery',
-    desc: 'Heavy fire support brigade.',
+    desc: 'Heavy fire support brigade. 2× ATK from 1 hex away.',
   },
   // Naval
   DD: {
@@ -181,6 +184,7 @@ export const UNIT_TYPES = {
     def: 3,
     move: 7,
     cost: 10,
+    buildTurns: 1,
     symbol: 'destroyer',
     desc: 'Fast escort and anti-submarine flotilla.',
   },
@@ -193,8 +197,9 @@ export const UNIT_TYPES = {
     def: 7,
     move: 5,
     cost: 24,
+    buildTurns: 3,
     symbol: 'battleship',
-    desc: 'Capital warship with heavy guns.',
+    desc: 'Capital warship. Can bombard land units on shore hexes.',
   },
   SUB: {
     id: 'SUB',
@@ -205,6 +210,7 @@ export const UNIT_TYPES = {
     def: 2,
     move: 6,
     cost: 12,
+    buildTurns: 2,
     symbol: 'submarine',
     desc: 'Commerce raider and ambush flotilla.',
   },
@@ -217,6 +223,7 @@ export const UNIT_TYPES = {
     def: 4,
     move: 6,
     cost: 28,
+    buildTurns: 3,
     symbol: 'carrier',
     desc: 'Mobile airbase projecting power at sea.',
   },
@@ -230,8 +237,9 @@ export const UNIT_TYPES = {
     def: 4,
     move: 8,
     cost: 14,
+    buildTurns: 2,
     symbol: 'fighter',
-    desc: 'Air superiority and interception squadron.',
+    desc: 'Air superiority. Attacks enemy fighters and bombers.',
   },
   BMB: {
     id: 'BMB',
@@ -242,8 +250,9 @@ export const UNIT_TYPES = {
     def: 2,
     move: 9,
     cost: 18,
+    buildTurns: 2,
     symbol: 'bomber',
-    desc: 'Strategic and tactical strike squadron.',
+    desc: 'Strike aircraft. 2× ATK vs unescorted ground/sea hexes.',
   },
 };
 
@@ -305,6 +314,6 @@ export const MAP_BOUNDS = {
   cosLat: Math.cos((49 * Math.PI) / 180), // ~0.656 for balanced Europe aspect ratio
 };
 
-export const HEX_RADIUS = 20;
-export const GRID_COLS = 72;
-export const GRID_ROWS = 56;
+export const HEX_RADIUS = 18;
+export const GRID_COLS = 82;
+export const GRID_ROWS = 63;

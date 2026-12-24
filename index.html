@@ -22,6 +22,7 @@
         <span id="hud-brp" class="hud-pill brp-pill" title="Basic Resource Points (production)">BRP: 150</span>
       </div>
       <div class="hud-right">
+        <button id="btn-diplomacy" class="btn btn-secondary" title="Diplomacy & declare war">Diplomacy</button>
         <button id="btn-build" class="btn btn-secondary" title="Build new units in controlled cities">Build</button>
         <button id="btn-phase" class="btn btn-primary">To Combat Phase</button>
         <div class="zoom-group">
@@ -60,6 +61,10 @@
             Click a hex to inspect terrain, city, and stacked units.
           </div>
           <div id="stack-list" class="stack-list"></div>
+          <div id="battle-royale-box" class="hidden">
+            <div id="battle-royale-summary" class="muted"></div>
+            <button id="btn-battle-royale" class="btn btn-royale">Battle Royale!</button>
+          </div>
         </section>
 
         <section class="panel" id="panel-scores">
@@ -126,6 +131,20 @@
       </div>
     </div>
 
+    <!-- Diplomacy Modal -->
+    <div id="modal-diplomacy" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Diplomacy</h2>
+          <button class="modal-close" data-close="modal-diplomacy">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted">Inspect faction alignment and declare war on neutral powers. Entering a neutral power puts them on the opposing coalition side.</p>
+          <div id="diplomacy-list" class="diplomacy-list"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Rules / Help Modal -->
     <div id="modal-help" class="modal-backdrop hidden">
       <div class="modal">
@@ -140,6 +159,20 @@
             <li><strong>Move (Movement Phase):</strong> With a friendly unit selected, left-click a green highlighted hex to move.</li>
             <li><strong>Attack (Combat Phase):</strong> <strong>Right-click</strong> your unit that is in contact with an enemy, then <strong>right-click</strong> the adjacent enemy unit to attack. (Press Esc to cancel.)</li>
             <li><strong>Pan / Zoom:</strong> Drag empty space (or middle-drag) to pan. Scroll mouse wheel or use + / − / Fit buttons to zoom.</li>
+          </ul>
+          <h3>Movement & Railways</h3>
+          <ul>
+            <li><strong>Railways (1939 gauges):</strong> Ground units (<code>INF</code>, <code>ARM</code>, <code>ART</code>) beginning a move in a city with rail access can move <strong>2× normal movement</strong> along connected rail lines of the same gauge (break-of-gauge borders such as Spain/France and Poland/USSR are not connected).</li>
+            <li><strong>Air Movement:</strong> Air units must end turns on friendly cities (aerodromes) or move adjacent to enemy units to fight; surviving air units automatically return to their origin city at the end of the combat phase.</li>
+          </ul>
+          <h3>Special Combat Rules</h3>
+          <ul>
+            <li><strong>Fighters (FTR):</strong> Can attack enemy fighters and bombers.</li>
+            <li><strong>Bombers (BMB):</strong> Can attack unmoved fighters (at aerodromes), ground units, and sea units — <strong>2× ATK</strong> if the target hex has no enemy fighters.</li>
+            <li><strong>Artillery (ART):</strong> Attacks 1 hex away at <strong>2× ATK</strong>.</li>
+            <li><strong>Battleships (BB):</strong> Can attack naval units and land units on shore hexes.</li>
+            <li><strong>Battle Royale:</strong> Select an enemy hex during Combat Phase when 2+ adjacent friendly units can attack it, then click <strong>Battle Royale!</strong> to sum all attacking strength against all defending strength.</li>
+            <li><strong>Ghost Builds:</strong> Queued builds appear on cities as dashed ghost counters with a <code>T-N</code> countdown until deployment.</li>
           </ul>
           <h3>Combat Formula</h3>
           <p><code>Result = Attacker ATK − Defender DEF</code></p>

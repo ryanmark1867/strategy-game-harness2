@@ -91,6 +91,33 @@ export class MapRenderer {
       }
     }
 
+    // Draw 1939 railway lines (distinct dashed style; Russian gauge slightly warmer brown)
+    ctx.save();
+    for (const edge of this.map.railEdges || []) {
+      const path = edge.path;
+      if (!path || path.length < 2) continue;
+      // Railbed line
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) {
+        ctx.lineTo(path[i].x, path[i].y);
+      }
+      ctx.strokeStyle = edge.gauge === 'RUS'
+        ? 'rgba(110, 48, 38, 0.72)'
+        : edge.gauge === 'IBE'
+          ? 'rgba(95, 78, 30, 0.72)'
+          : 'rgba(38, 38, 42, 0.68)';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      // Cross-tie ticks
+      ctx.strokeStyle = 'rgba(235, 232, 220, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([2.2, 4.2]);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Subtle regional labels positioned geographically
     ctx.save();
     ctx.font = 'bold 14px system-ui, sans-serif';
@@ -316,6 +343,36 @@ export class MapRenderer {
         ctx.fillText(String(stack.length), hex.x + s / 2 - 1, hex.y - s / 2 + 1.5);
         ctx.textBaseline = 'alphabetic';
       }
+    }
+
+    // 8b. Ghost units (queued builds with countdown badges on cities)
+    for (const g of state.buildQueue || []) {
+      const hex = this.map.grid[g.row][g.col];
+      if (!hex) continue;
+      const f = FACTIONS[g.owner] || FACTIONS.NEUTRAL;
+      const def = UNIT_TYPES[g.type];
+      const s = 20;
+      // Offset slightly so it stays visible even if a unit stands on the city
+      const gx = hex.x + 8;
+      const gy = hex.y - 8;
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = f.counterBg;
+      ctx.fillRect(gx - s / 2, gy - s / 2, s, s);
+      ctx.strokeStyle = '#ffd447';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 2]);
+      ctx.strokeRect(gx - s / 2, gy - s / 2, s, s);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 6.2px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(def.short, gx, gy - 1.5);
+      ctx.fillStyle = '#8b1e1e';
+      ctx.font = 'bold 7.5px ui-monospace, Consolas, monospace';
+      ctx.fillText(`T-${g.turnsLeft}`, gx, gy + 7);
+      ctx.restore();
     }
 
     // 9. Right-click combat targeting arrow
