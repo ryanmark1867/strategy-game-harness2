@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Europe Aflame — WW2 Strategy</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="hud-top">
+      <div class="hud-left">
+        <span class="game-brand">EUROPE AFLAME</span>
+        <span id="hud-date" class="hud-pill date-pill">Sep 1939</span>
+        <span id="hud-turn" class="hud-pill">Turn 1</span>
+        <span id="hud-power" class="hud-pill power-pill">
+          <span id="hud-power-swatch" class="swatch"></span>
+          <span id="hud-power-name">Germany</span>
+        </span>
+        <span id="hud-phase" class="hud-pill phase-pill">MOVEMENT</span>
+        <span id="hud-brp" class="hud-pill brp-pill" title="Basic Resource Points (production)">BRP: 150</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-build" class="btn btn-secondary" title="Build new units in controlled cities">Build</button>
+        <button id="btn-phase" class="btn btn-primary">To Combat Phase</button>
+        <div class="zoom-group">
+          <button id="btn-zoom-out" class="btn btn-icon" title="Zoom out">−</button>
+          <button id="btn-zoom-fit" class="btn btn-icon" title="Fit whole map">Fit</button>
+          <button id="btn-zoom-in" class="btn btn-icon" title="Zoom in">+</button>
+        </div>
+        <button id="btn-help" class="btn btn-icon" title="Rules & controls">?</button>
+        <button id="btn-menu" class="btn btn-icon" title="New game / menu">☰</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="main-area">
+      <div id="canvas-wrap">
+        <canvas id="map-canvas"></canvas>
+        <div id="hex-tooltip" class="hidden"></div>
+        <div id="combat-banner" class="hidden">
+          <span id="combat-banner-text">Right-click an adjacent enemy unit to attack (Esc to cancel)</span>
+          <button id="combat-cancel" class="btn btn-small">Cancel</button>
+        </div>
+        <div id="ai-overlay" class="hidden">
+          <div class="ai-spinner"></div>
+          <span id="ai-overlay-text">Enemy turn…</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Hex Stack Inspector & Combat Log -->
+      <aside id="sidebar">
+        <section class="panel" id="panel-hex">
+          <div class="panel-header">
+            <h2 id="hex-title">Select a Hex</h2>
+            <span id="hex-coords" class="muted"></span>
+          </div>
+          <div id="hex-meta" class="hex-meta">
+            Click a hex to inspect terrain, city, and stacked units.
+          </div>
+          <div id="stack-list" class="stack-list"></div>
+        </section>
+
+        <section class="panel" id="panel-scores">
+          <div class="panel-header">
+            <h2>Major Powers</h2>
+            <span class="muted">Cities · Units</span>
+          </div>
+          <div id="power-stats" class="power-stats"></div>
+        </section>
+
+        <section class="panel panel-grow" id="panel-log">
+          <div class="panel-header">
+            <h2>Combat & Turn Log</h2>
+            <button id="btn-clear-log" class="btn-link">Clear</button>
+          </div>
+          <div id="log-list" class="log-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Start / New Game Modal -->
+    <div id="modal-start" class="modal-backdrop">
+      <div class="modal modal-wide">
+        <div class="modal-hero">
+          <div class="hero-kicker">1939 – 1945 · HEX-GRID GRAND STRATEGY</div>
+          <h1>EUROPE AFLAME</h1>
+          <p class="hero-sub">Command land, naval, and air forces from Trondheim to Asyut and Portugal to the Urals. Square NATO counters, stacking, right-click combat, and revised <em>Third Reich</em> defaults.</p>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-col">
+            <h3>1. Choose Scenario</h3>
+            <div id="scenario-options" class="option-list"></div>
+          </div>
+          <div class="setup-col">
+            <h3>2. Choose Your Power</h3>
+            <div id="power-options" class="power-grid"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer start-footer">
+          <div class="legend-mini">
+            <span><strong>ATK</strong> Attack</span>
+            <span><strong>DEF</strong> Defence</span>
+            <span><strong>MOV</strong> Max Hexes</span>
+            <span><strong>R-Click</strong> Attack</span>
+          </div>
+          <button id="btn-start-game" class="btn btn-cta">Start Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Build Unit Modal -->
+    <div id="modal-build" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Build Units</h2>
+          <button class="modal-close" data-close="modal-build">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted">Available BRPs: <strong id="build-brp">0</strong>. Select a unit type, then click a highlighted friendly city on the map to place it (arrives ready next turn, or immediately in reserve if clear).</p>
+          <div id="build-list" class="build-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules / Help Modal -->
+    <div id="modal-help" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Rules & Controls</h2>
+          <button class="modal-close" data-close="modal-help">×</button>
+        </div>
+        <div class="modal-body help-body">
+          <h3>Controls</h3>
+          <ul>
+            <li><strong>Select / Stack:</strong> Left-click a hex. Click any counter in the right-hand stack list to select it.</li>
+            <li><strong>Move (Movement Phase):</strong> With a friendly unit selected, left-click a green highlighted hex to move.</li>
+            <li><strong>Attack (Combat Phase):</strong> <strong>Right-click</strong> your unit that is in contact with an enemy, then <strong>right-click</strong> the adjacent enemy unit to attack. (Press Esc to cancel.)</li>
+            <li><strong>Pan / Zoom:</strong> Drag empty space (or middle-drag) to pan. Scroll mouse wheel or use + / − / Fit buttons to zoom.</li>
+          </ul>
+          <h3>Combat Formula</h3>
+          <p><code>Result = Attacker ATK − Defender DEF</code></p>
+          <ul>
+            <li>If <strong>positive</strong>: subtract result from defender's <strong>DEF</strong> (eliminated at ≤ 0).</li>
+            <li>If <strong>negative</strong>: apply magnitude to attacker's <strong>ATK</strong> (eliminated at ≤ 0).</li>
+            <li>If <strong>zero</strong>: stalemate, no strength lost.</li>
+          </ul>
+          <h3>Turns & Victory</h3>
+          <ul>
+            <li>Each turn represents <strong>one month</strong>.</li>
+            <li>Friendly and allied powers may <strong>stack</strong> in the same hex.</li>
+            <li>Default rules follow revised Avalon Hill <em>Third Reich</em>: BRP income from controlled cities/capitals, unit production, terrain costs (clear/city 1, forest/marsh 2, mountain 2), zones of control, and major power surrender when all capitals fall.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Modal -->
+    <div id="modal-victory" class="modal-backdrop hidden">
+      <div class="modal modal-narrow">
+        <div class="modal-hero">
+          <div class="hero-kicker" id="victory-kicker">CAMPAIGN ENDED</div>
+          <h1 id="victory-title">Victory!</h1>
+          <p id="victory-desc" class="hero-sub"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-victory-new" class="btn btn-cta">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
