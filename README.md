@@ -92,3 +92,7 @@ Open `http://localhost:8080` in your browser (press `F11` for full screen).
     ├── renderer.js     # HTML5 Canvas map, rail lines, ghost counters, and square NATO counters
     └── main.js         # UI wiring, input handling, and game loop
 ```
+
+## License
+
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT). Copyright (c) 2026 Ryan Mark (`ryanmark1867`).
