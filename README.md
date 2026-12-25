@@ -92,3 +92,8 @@ Open `http://localhost:8080` in your browser (press `F11` for full screen).
     ├── renderer.js     # HTML5 Canvas map, rail lines, ghost counters, and square NATO counters
     └── main.js         # UI wiring, input handling, and game loop
 ```
+
+## Contributors
+
+- **Ryan Mark** ([@ryanmark1867](https://github.com/ryanmark1867)) — project owner, design direction, and testing
+- **Antigravity (AGY)** — AI coding assistant (Google DeepMind), implementation and documentation
