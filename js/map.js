@@ -297,6 +297,49 @@ export function generateMap() {
     if (h.country === 'BELGIUM') belgiumCount++;
   }
 
+  // Compute exact hex-edge segments for crisp coastlines & political country borders.
+  // For pointy-top odd-r hexes, vertex i is at (60*i - 30)°, so edge i connects
+  // vertex i -> (i+1)%6 facing: 0=E, 1=SE, 2=SW, 3=W, 4=NW, 5=NE.
+  const EVEN_EDGE_DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1]];
+  const ODD_EDGE_DIRS  = [[1, 0], [1, 1], [0, 1],  [-1, 0], [0, -1],  [1, -1]];
+  const coastEdges = [];
+  const borderEdges = [];
+  const seenBorder = new Set();
+
+  function hexVertex(h, i) {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    return { x: h.x + HEX_RADIUS * Math.cos(a), y: h.y + HEX_RADIUS * Math.sin(a) };
+  }
+
+  for (let row = 0; row < GRID_ROWS; row++) {
+    const dirs = (row & 1) ? ODD_EDGE_DIRS : EVEN_EDGE_DIRS;
+    for (let col = 0; col < GRID_COLS; col++) {
+      const h = grid[row][col];
+      if (!h.country) continue;
+      for (let i = 0; i < 6; i++) {
+        const nc = col + dirs[i][0];
+        const nr = row + dirs[i][1];
+        const inBounds = nc >= 0 && nc < GRID_COLS && nr >= 0 && nr < GRID_ROWS;
+        const nh = inBounds ? grid[nr][nc] : null;
+        if (!nh || !nh.country) {
+          const p1 = hexVertex(h, i);
+          const p2 = hexVertex(h, (i + 1) % 6);
+          coastEdges.push([p1.x, p1.y, p2.x, p2.y]);
+        } else if (nh.country !== h.country) {
+          const kA = hexKey(col, row);
+          const kB = hexKey(nc, nr);
+          const ek = kA < kB ? `${kA}|${kB}` : `${kB}|${kA}`;
+          if (!seenBorder.has(ek)) {
+            seenBorder.add(ek);
+            const p1 = hexVertex(h, i);
+            const p2 = hexVertex(h, (i + 1) % 6);
+            borderEdges.push([p1.x, p1.y, p2.x, p2.y]);
+          }
+        }
+      }
+    }
+  }
+
   const maxPx = hexToPixel(GRID_COLS - 1, GRID_ROWS - 1, HEX_RADIUS);
   return {
     cols: GRID_COLS,
@@ -309,6 +352,8 @@ export function generateMap() {
     cityHexMap,
     railEdges,
     railAdj,
+    coastEdges,
+    borderEdges,
     belgiumCount,
     filledHoles: totalFilled,
   };

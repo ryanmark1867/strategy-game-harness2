@@ -1,21 +1,65 @@
-// Higher-resolution lat/lon polygons for Europe and adjacent theaters:
+// Accurate pre-war (Sept 1939) lat/lon polygons for Europe and adjacent theaters:
 // Trondheim (63.4N) -> Asyut, Egypt (27.2N)
 // Atlantic coast off Portugal (-12.0W) -> Ural Mountains (60.5E)
-// Coordinates are [lon, lat]. Borders between adjacent countries overlap
-// slightly and map.js runs an inland-hole fill so zero stray inland sea hexes appear.
+// Coordinates are [lon, lat].
+
+// Distinct muted vintage wargame colors (inspired by Avalon Hill Third Reich)
+// so adjacent countries (especially in the Balkans, Baltics, Low Countries,
+// and Scandinavia) never blend into a single blob.
+export const COUNTRY_COLORS = {
+  GERMANY:      '#9aa0a6', // Wehrmacht field-grey
+  EAST_PRUSSIA: '#9aa0a6',
+  SLOVAKIA:     '#adb0a6', // Axis-aligned protectorate grey-olive
+  ITALY:        '#8fb27c', // Italian olive-green
+  SICILY:       '#8fb27c',
+  SARDINIA:     '#8fb27c',
+  ALBANIA:      '#9ab88a', // Italian-occupied Albania (slightly lighter)
+  LIBYA:        '#d4c79c', // Desert sand with olive undertone
+  UK_GB:        '#cfb67d', // British khaki-gold
+  CYPRUS:       '#cfb67d',
+  EGYPT:        '#dcc893', // British-controlled Egypt sand
+  MIDDLE_EAST:  '#d8c38e', // British mandate sand
+  FRANCE:       '#8ba9cc', // French horizon blue
+  CORSICA:      '#8ba9cc',
+  TUNISIA:      '#9fb7cf',
+  ALGERIA:      '#cbbd97',
+  MOROCCO:      '#c7b892',
+  USSR:         '#c97d76', // Soviet muted brick-rose
+  POLAND:       '#c2a5be', // Pre-war Polish dusty plum-lavender
+  BELGIUM:      '#d7c38a', // Warm ochre
+  NETHERLANDS:  '#cf9c74', // Dutch muted terracotta-orange
+  SWITZERLAND:  '#d9d4c2', // Alpine cream
+  DENMARK:      '#b8a898', // Warm taupe
+  NORWAY:       '#9eb0ad', // Cool fjord slate
+  SWEDEN:       '#c4c79e', // Pale Swedish sage
+  FINLAND:      '#b7c6cf', // Ice blue-grey
+  ESTONIA:      '#a6b9a8', // Soft Baltic green
+  LATVIA:       '#b8a79a', // Warm Baltic clay
+  LITHUANIA:    '#c9bd8f', // Baltic wheat
+  SPAIN:        '#d8bc8e', // Iberian ochre
+  PORTUGAL:     '#a9ba8f', // Portuguese sage
+  IRELAND:      '#9ec094', // Emerald sage
+  HUNGARY:      '#c4b49a', // Warm parchment-tan
+  ROMANIA:      '#c9b879', // Romanian golden straw
+  YUGOSLAVIA:   '#a3b0c4', // Balkan dusty slate-blue
+  BULGARIA:     '#a5b88f', // Balkan moss green
+  GREECE:       '#b5cad9', // Aegean pale blue
+  CRETE:        '#b5cad9',
+  TURKEY:       '#cfa88b', // Anatolian terracotta
+};
 
 export const COUNTRY_POLYGONS = [
-  // USSR (broad backing polygon across Eastern Europe to Urals)
+  // USSR (European Russia to Urals, eastern border of pre-war Poland & Romania's Bessarabia)
   {
     id: 'USSR',
     owner: 'USSR',
     poly: [
-      [23.5, 65.5], [60.5, 65.5], [60.5, 43.0], [52.0, 46.8], [48.2, 45.2],
+      [29.8, 65.5], [60.5, 65.5], [60.5, 43.0], [52.0, 46.8], [48.2, 45.2],
       [47.5, 42.8], [49.8, 40.3], [49.0, 38.8], [44.2, 39.2], [41.5, 41.6],
       [39.8, 43.4], [37.4, 44.8], [36.4, 45.3], [35.3, 45.0], [33.5, 44.4],
-      [32.4, 45.6], [31.5, 46.5], [30.2, 46.2], [29.4, 45.3], [28.2, 45.2],
-      [27.8, 47.0], [26.3, 48.2], [24.2, 48.8], [23.4, 50.8], [23.6, 53.0],
-      [25.6, 54.4], [27.0, 56.0], [27.6, 57.6], [27.8, 59.4], [29.9, 59.9],
+      [32.4, 45.6], [31.5, 46.5], [30.2, 46.2], [29.4, 45.9], [28.6, 47.4],
+      [27.2, 48.2], [26.3, 48.8], [26.0, 50.6], [26.9, 52.2], [27.3, 53.8],
+      [27.8, 55.2], [27.9, 56.5], [27.8, 57.6], [27.8, 59.4], [29.9, 59.9],
       [28.5, 60.5], [29.4, 61.5], [30.5, 63.0], [29.2, 65.5],
     ],
   },
@@ -28,14 +72,14 @@ export const COUNTRY_POLYGONS = [
   {
     id: 'LATVIA',
     owner: 'NEUTRAL',
-    poly: [[20.9, 56.2], [27.7, 55.8], [28.0, 57.9], [23.6, 58.0], [21.6, 57.3]],
+    poly: [[20.9, 56.2], [27.9, 55.8], [28.0, 57.9], [23.6, 58.0], [21.6, 57.3]],
   },
   {
     id: 'LITHUANIA',
     owner: 'NEUTRAL',
-    poly: [[20.8, 55.0], [23.8, 53.9], [26.9, 54.9], [26.7, 56.3], [20.9, 56.3]],
+    poly: [[21.0, 55.2], [23.3, 54.0], [25.6, 54.5], [26.5, 55.8], [26.4, 56.3], [21.0, 56.3]],
   },
-  // Finland (east of Gulf of Bothnia, north of Gulf of Finland)
+  // Finland
   {
     id: 'FINLAND',
     owner: 'NEUTRAL',
@@ -64,7 +108,7 @@ export const COUNTRY_POLYGONS = [
       [4.9, 60.5],
     ],
   },
-  // Denmark (Jutland clearly joined at a narrow neck to Germany)
+  // Denmark (Jutland neck + Zealand)
   {
     id: 'DENMARK',
     owner: 'NEUTRAL',
@@ -73,13 +117,12 @@ export const COUNTRY_POLYGONS = [
       [10.6, 57.6], [9.7, 57.4], [8.3, 56.8], [8.2, 55.6],
     ],
   },
-  // Zealand (Copenhagen)
   {
     id: 'DENMARK',
     owner: 'NEUTRAL',
     poly: [[11.0, 55.1], [12.6, 55.4], [12.6, 56.1], [11.3, 55.9]],
   },
-  // Great Britain (distinct coastline, separated from Ireland by Irish Sea)
+  // Great Britain
   {
     id: 'UK_GB',
     owner: 'UK',
@@ -90,7 +133,7 @@ export const COUNTRY_POLYGONS = [
       [-4.6, 52.3], [-4.9, 51.5], [-3.4, 51.1],
     ],
   },
-  // Ireland (cleanly separated island west of Irish Sea)
+  // Ireland
   {
     id: 'IRELAND',
     owner: 'NEUTRAL',
@@ -119,7 +162,7 @@ export const COUNTRY_POLYGONS = [
       [-7.0, 39.2],
     ],
   },
-  // France (tight silhouette with Brittany & Normandy)
+  // France
   {
     id: 'FRANCE',
     owner: 'FRANCE',
@@ -137,29 +180,29 @@ export const COUNTRY_POLYGONS = [
     owner: 'FRANCE',
     poly: [[8.5, 41.4], [9.5, 41.6], [9.5, 42.9], [8.6, 42.4]],
   },
-  // Germany (1939 Reich incl. Austria & Bohemia-Moravia)
+  // Germany (Sept 1939 Reich incl. Austria & Bohemia-Moravia, Pomerania west of Polish Corridor)
   {
     id: 'GERMANY',
     owner: 'GERMANY',
     poly: [
       [6.0, 50.8], [7.0, 52.0], [7.1, 53.4], [8.6, 54.0], [8.5, 54.9],
-      [9.9, 54.8], [11.2, 54.2], [13.5, 54.2], [14.8, 53.9], [16.9, 54.5],
-      [18.8, 54.5], [18.9, 52.0], [18.8, 49.6], [17.1, 48.2], [16.4, 46.7],
-      [13.7, 46.4], [10.4, 46.7], [9.5, 47.5], [7.6, 47.6], [8.2, 49.0],
-      [6.3, 49.6],
+      [9.9, 54.8], [11.2, 54.2], [13.5, 54.2], [14.8, 53.9], [16.9, 54.6],
+      [18.0, 54.6], [17.4, 53.1], [15.8, 52.5], [16.6, 51.4], [18.2, 50.3],
+      [18.8, 49.6], [17.1, 48.2], [16.4, 46.7], [13.7, 46.4], [10.4, 46.7],
+      [9.5, 47.5], [7.6, 47.6], [8.2, 49.0], [6.3, 49.6],
     ],
   },
-  // East Prussia
+  // East Prussia (exclave east of Polish Corridor)
   {
     id: 'EAST_PRUSSIA',
     owner: 'GERMANY',
-    poly: [[19.5, 54.1], [22.9, 54.0], [22.9, 55.3], [20.2, 55.3]],
+    poly: [[19.2, 54.3], [22.8, 54.0], [22.9, 55.3], [20.2, 55.3], [19.4, 54.9]],
   },
-  // Slovakia
+  // Slovakia (client state south of Poland)
   {
     id: 'SLOVAKIA',
     owner: 'GERMANY',
-    poly: [[17.0, 48.0], [22.6, 48.2], [22.7, 49.5], [18.7, 49.7], [17.1, 48.8]],
+    poly: [[17.0, 48.1], [22.6, 48.2], [22.7, 49.4], [18.8, 49.6], [17.1, 48.8]],
   },
   // Netherlands
   {
@@ -170,7 +213,7 @@ export const COUNTRY_POLYGONS = [
       [7.2, 53.4], [5.5, 53.4], [4.6, 52.8], [4.0, 52.0],
     ],
   },
-  // Belgium (carefully sized so it covers ~6–10 hexes at 82x63!)
+  // Belgium (6–10 hexes!)
   {
     id: 'BELGIUM',
     owner: 'NEUTRAL',
@@ -185,13 +228,20 @@ export const COUNTRY_POLYGONS = [
     owner: 'NEUTRAL',
     poly: [[6.0, 46.1], [8.3, 45.8], [10.5, 46.6], [9.7, 47.6], [7.6, 47.6], [6.2, 46.6]],
   },
-  // Poland (tightly shares borders with Germany & USSR — no gap!)
+  // Pre-war Second Polish Republic (Sept 1939):
+  // - Polish Corridor touching Baltic Sea west of East Prussia (17.8–19.2E)
+  // - Wilno/Northeast panhandle up to Latvia (~26.5E, 55.8N)
+  // - Eastern border along Zbruch/Riga Treaty line (~26.0–27.3E)
+  // - Southeast corner (Lviv / Stanisławów) touching Romania & Hungary (~24.5–26.4E, 48.0–49.0N)
   {
     id: 'POLAND',
     owner: 'POLAND',
     poly: [
-      [16.8, 54.6], [19.6, 54.3], [22.5, 54.1], [23.8, 53.0], [23.7, 50.8],
-      [24.4, 48.9], [22.5, 48.9], [18.7, 49.5], [17.4, 51.4], [15.8, 53.1],
+      [17.6, 54.6], [19.2, 54.4], [22.6, 54.1], [23.3, 54.1],
+      [25.6, 54.5], [26.8, 55.8], [27.9, 55.8], [27.3, 53.8],
+      [26.9, 52.2], [26.0, 50.6], [26.3, 48.8], [24.8, 47.9],
+      [22.6, 49.0], [18.7, 49.5], [18.1, 50.3], [16.5, 51.4],
+      [15.7, 52.6], [17.3, 53.2],
     ],
   },
   // Italy (distinct boot silhouette)
@@ -205,31 +255,21 @@ export const COUNTRY_POLYGONS = [
       [11.9, 42.1], [10.2, 43.8], [8.8, 44.4], [7.4, 43.8],
     ],
   },
-  // Sicily
-  {
-    id: 'SICILY',
-    owner: 'ITALY',
-    poly: [[12.4, 37.9], [15.6, 38.2], [15.1, 36.7], [12.7, 37.1]],
-  },
-  // Sardinia
-  {
-    id: 'SARDINIA',
-    owner: 'ITALY',
-    poly: [[8.1, 39.0], [9.8, 39.1], [9.6, 41.2], [8.2, 40.8]],
-  },
+  { id: 'SICILY', owner: 'ITALY', poly: [[12.4, 37.9], [15.6, 38.2], [15.1, 36.7], [12.7, 37.1]] },
+  { id: 'SARDINIA', owner: 'ITALY', poly: [[8.1, 39.0], [9.8, 39.1], [9.6, 41.2], [8.2, 40.8]] },
   // Hungary
   {
     id: 'HUNGARY',
     owner: 'NEUTRAL',
-    poly: [[16.2, 46.8], [19.4, 45.8], [22.9, 47.4], [22.6, 48.5], [17.0, 48.2]],
+    poly: [[16.2, 46.8], [19.4, 45.8], [22.8, 47.4], [24.2, 48.0], [22.6, 48.6], [17.0, 48.2]],
   },
-  // Romania
+  // Romania (Greater Romania 1939 incl. Bessarabia to the Dniester!)
   {
     id: 'ROMANIA',
     owner: 'NEUTRAL',
     poly: [
-      [20.2, 45.9], [22.7, 47.6], [26.3, 48.3], [28.4, 45.3],
-      [29.1, 45.0], [28.6, 43.7], [22.4, 44.1],
+      [20.2, 45.9], [22.7, 47.6], [24.8, 48.0], [26.4, 48.7],
+      [27.4, 48.2], [28.7, 47.3], [29.6, 45.9], [28.7, 43.7], [22.4, 44.1],
     ],
   },
   // Yugoslavia
@@ -247,28 +287,23 @@ export const COUNTRY_POLYGONS = [
     owner: 'ITALY',
     poly: [[19.3, 42.2], [20.5, 41.8], [20.9, 39.7], [19.5, 40.0]],
   },
-  // Bulgaria (Black Sea coast ONLY — no Adriatic coast!)
+  // Bulgaria (Black Sea coast ONLY)
   {
     id: 'BULGARIA',
     owner: 'NEUTRAL',
     poly: [[22.4, 44.2], [28.7, 43.8], [28.0, 42.0], [26.2, 41.5], [22.9, 41.3]],
   },
-  // Greece (mainland + Peloponnese)
+  // Greece (mainland + Peloponnese + western Thrace)
   {
     id: 'GREECE',
     owner: 'NEUTRAL',
     poly: [
-      [19.9, 39.7], [22.9, 41.4], [26.3, 41.2], [25.6, 40.6],
+      [19.9, 39.7], [22.9, 41.4], [26.3, 41.3], [25.8, 40.6],
       [23.2, 40.4], [24.2, 37.9], [22.4, 36.7], [21.3, 37.2], [20.7, 38.6],
     ],
   },
-  // Crete
-  {
-    id: 'CRETE',
-    owner: 'NEUTRAL',
-    poly: [[23.5, 35.1], [26.4, 35.2], [26.2, 35.6], [23.6, 35.6]],
-  },
-  // Turkey (Anatolia — Dardanelles/Bosporus clearly open!)
+  { id: 'CRETE', owner: 'NEUTRAL', poly: [[23.5, 35.1], [26.4, 35.2], [26.2, 35.6], [23.6, 35.6]] },
+  // Turkey (Anatolia + East Thrace separated by open Dardanelles/Bosporus)
   {
     id: 'TURKEY',
     owner: 'NEUTRAL',
@@ -277,7 +312,7 @@ export const COUNTRY_POLYGONS = [
       [44.2, 38.9], [41.7, 41.6], [36.0, 42.1], [31.5, 41.3], [29.2, 41.0],
     ],
   },
-  // Middle East (Syria/Lebanon/Palestine/Transjordan/Iraq)
+  // Middle East
   {
     id: 'MIDDLE_EAST',
     owner: 'UK',
@@ -286,42 +321,48 @@ export const COUNTRY_POLYGONS = [
       [44.2, 39.1], [36.1, 36.6], [35.5, 33.8],
     ],
   },
-  // Cyprus
-  {
-    id: 'CYPRUS',
-    owner: 'UK',
-    poly: [[32.3, 34.7], [34.5, 35.2], [34.0, 35.6], [32.3, 35.2]],
-  },
+  { id: 'CYPRUS', owner: 'UK', poly: [[32.3, 34.7], [34.5, 35.2], [34.0, 35.6], [32.3, 35.2]] },
   // Egypt (south to Asyut at 27.18N)
   {
     id: 'EGYPT',
     owner: 'UK',
     poly: [[24.8, 31.6], [24.8, 26.8], [34.5, 26.8], [33.5, 31.2], [31.8, 31.5], [29.8, 31.2]],
   },
-  // Libya (Italian North Africa)
+  // Libya
   {
     id: 'LIBYA',
     owner: 'ITALY',
     poly: [[9.4, 33.0], [9.4, 26.8], [25.0, 26.8], [25.0, 31.8], [20.5, 32.8], [15.5, 31.3], [13.0, 32.9]],
   },
-  // Tunisia
-  {
-    id: 'TUNISIA',
-    owner: 'FRANCE',
-    poly: [[7.5, 37.0], [11.0, 37.0], [11.4, 33.0], [9.4, 33.0], [7.8, 34.5]],
-  },
-  // Algeria
-  {
-    id: 'ALGERIA',
-    owner: 'FRANCE',
-    poly: [[-2.2, 35.1], [7.6, 37.0], [9.5, 33.0], [9.5, 26.8], [-2.2, 26.8]],
-  },
-  // Morocco
-  {
-    id: 'MOROCCO',
-    owner: 'FRANCE',
-    poly: [[-9.8, 30.0], [-5.8, 35.8], [-2.1, 35.1], [-2.1, 26.8], [-10.0, 26.8]],
-  },
+  // Tunisia, Algeria, Morocco
+  { id: 'TUNISIA', owner: 'FRANCE', poly: [[7.5, 37.0], [11.0, 37.0], [11.4, 33.0], [9.4, 33.0], [7.8, 34.5]] },
+  { id: 'ALGERIA', owner: 'FRANCE', poly: [[-2.2, 35.1], [7.6, 37.0], [9.5, 33.0], [9.5, 26.8], [-2.2, 26.8]] },
+  { id: 'MOROCCO', owner: 'FRANCE', poly: [[-9.8, 30.0], [-5.8, 35.8], [-2.1, 35.1], [-2.1, 26.8], [-10.0, 26.8]] },
+];
+
+// Subtle cartographic country watermark labels [text, lon, lat, size]
+export const COUNTRY_LABELS = [
+  ['GERMANY', 11.4, 51.0, 14],
+  ['FRANCE', 2.4, 46.7, 14],
+  ['POLAND', 21.8, 51.8, 12],
+  ['USSR', 41.0, 53.5, 22],
+  ['ITALY', 12.6, 43.3, 11],
+  ['SPAIN', -3.8, 40.0, 14],
+  ['PORTUGAL', -8.0, 39.6, 8],
+  ['UK', -2.5, 53.4, 11],
+  ['IRELAND', -8.0, 53.5, 8],
+  ['NORWAY', 9.0, 61.5, 10],
+  ['SWEDEN', 15.8, 60.5, 11],
+  ['FINLAND', 25.5, 62.5, 11],
+  ['YUGOSLAVIA', 18.2, 44.0, 9],
+  ['ROMANIA', 24.8, 45.8, 10],
+  ['HUNGARY', 19.3, 47.1, 8],
+  ['BULGARIA', 25.2, 42.7, 8],
+  ['GREECE', 22.0, 39.2, 8],
+  ['TURKEY', 34.5, 39.0, 13],
+  ['EGYPT', 29.8, 28.8, 12],
+  ['LIBYA', 17.0, 29.5, 12],
+  ['ALGERIA', 3.0, 31.5, 12],
 ];
 
 // Major cities & capitals [id, name, lon, lat, isCapital, owner]
@@ -355,6 +396,7 @@ export const CITIES = [
   ['WARSAW', 'Warsaw', 21.0, 52.23, true, 'POLAND'],
   ['KRAKOW', 'Krakow', 19.95, 50.06, false, 'POLAND'],
   ['LVIV', 'Lviv', 24.03, 49.84, false, 'POLAND'],
+  ['WILNO', 'Wilno', 25.28, 54.69, false, 'POLAND'],
   ['MOSCOW', 'Moscow', 37.62, 55.75, true, 'USSR'],
   ['LENINGRAD', 'Leningrad', 30.33, 59.93, false, 'USSR'],
   ['KIEV', 'Kiev', 30.52, 50.45, false, 'USSR'],
@@ -415,22 +457,18 @@ export const FOREST_ZONES = [
 ];
 
 export const MARSH_ZONES = [
-  [26.5, 52.0, 3.2, 1.2],
+  [26.5, 52.0, 2.8, 1.0],
 ];
 
 // 1939 Railway connections between cities [cityA, cityB, gauge]
 // Separated by gauge so break-of-gauge borders (Spain/France, Poland/USSR, Romania/USSR)
-// are NOT connected! Zero duplicate pairs.
+// are NOT connected. Zero duplicate pairs.
 export const RAIL_LINES = [
-  // UK (Standard gauge island network)
   ['LONDON', 'MANCHESTER', 'STD'],
   ['MANCHESTER', 'GLASGOW', 'STD'],
-  // Ireland
   ['DUBLIN', 'BELFAST', 'IRE'],
-  // Iberia (1668 mm broad gauge — NO link to France!)
   ['LISBON', 'MADRID', 'IBE'],
   ['MADRID', 'BARCELONA', 'IBE'],
-  // Continental Standard Gauge (1435 mm)
   ['BORDEAUX', 'PARIS', 'STD'],
   ['PARIS', 'CALAIS', 'STD'],
   ['PARIS', 'LYON', 'STD'],
@@ -454,6 +492,7 @@ export const RAIL_LINES = [
   ['PRAGUE', 'KRAKOW', 'STD'],
   ['WARSAW', 'KRAKOW', 'STD'],
   ['KRAKOW', 'LVIV', 'STD'],
+  ['WARSAW', 'WILNO', 'STD'],
   ['WARSAW', 'KONIGSBERG', 'STD'],
   ['VIENNA', 'BUDAPEST', 'STD'],
   ['BUDAPEST', 'BELGRADE', 'STD'],
@@ -469,16 +508,12 @@ export const RAIL_LINES = [
   ['HAMBURG', 'COPENHAGEN', 'STD'],
   ['OSLO', 'TRONDHEIM', 'STD'],
   ['OSLO', 'STOCKHOLM', 'STD'],
-  // Turkey
   ['ISTANBUL', 'ANKARA', 'STD'],
-  // Egypt (Nile rail)
   ['ALEXANDRIA', 'CAIRO', 'STD'],
   ['CAIRO', 'ASYUT', 'STD'],
   ['CAIRO', 'JERUSALEM', 'STD'],
-  // North Africa French rail
   ['CASABLANCA', 'ALGIERS', 'STD'],
   ['ALGIERS', 'TUNIS', 'STD'],
-  // Russian Gauge (1520/1524 mm — USSR + Finland ONLY, NO link across Poland/Romania borders!)
   ['HELSINKI', 'LENINGRAD', 'RUS'],
   ['LENINGRAD', 'MOSCOW', 'RUS'],
   ['MOSCOW', 'GORKY', 'RUS'],

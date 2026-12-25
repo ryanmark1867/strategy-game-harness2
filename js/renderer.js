@@ -1,4 +1,5 @@
 import { FACTIONS, HEX_RADIUS, UNIT_TYPES } from './constants.js';
+import { COUNTRY_COLORS, COUNTRY_LABELS } from './geography.js';
 import { hexKey, hexToPixel, traceHexPath } from './hex.js';
 import { lonLatToNearestHex } from './map.js';
 import { areEnemies, getUnitsAt } from './engine.js';
@@ -24,106 +25,184 @@ export class MapRenderer {
     const ctx = this.baseCanvas.getContext('2d');
     const r = this.map.radius;
 
-    // Ocean backdrop
+    // Classic vintage wargame ocean gradient (inspired by AH Third Reich)
     const grad = ctx.createLinearGradient(0, 0, 0, this.map.height);
-    grad.addColorStop(0, '#22425e');
-    grad.addColorStop(0.5, '#2b5275');
-    grad.addColorStop(1, '#234563');
+    grad.addColorStop(0, '#5d83a3');
+    grad.addColorStop(0.5, '#6d94b3');
+    grad.addColorStop(1, '#587e9e');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.map.width, this.map.height);
 
-    // Draw each hex base
+    // 1. Draw each hex fill (per-country vintage tint; terrain overlays preserve country identity)
     for (const h of this.map.hexes.values()) {
-      traceHexPath(ctx, h.x, h.y, r);
+      traceHexPath(ctx, h.x, h.y, r + 0.25);
       if (h.terrain === 'SEA') {
-        ctx.fillStyle = '#294f70';
+        ctx.fillStyle = '#6289a9';
       } else if (h.terrain === 'COAST') {
-        ctx.fillStyle = '#38678f';
+        ctx.fillStyle = '#87aec9';
       } else {
-        const f = FACTIONS[h.baseOwner] || FACTIONS.NEUTRAL;
-        if (h.terrain === 'DESERT') ctx.fillStyle = '#d4c395';
-        else if (h.terrain === 'MOUNTAIN') ctx.fillStyle = '#8b8378';
-        else if (h.terrain === 'MARSH') ctx.fillStyle = '#7e9176';
-        else ctx.fillStyle = f.mapFill;
+        ctx.fillStyle = COUNTRY_COLORS[h.country] || FACTIONS[h.baseOwner]?.mapFill || '#c9c2ab';
       }
       ctx.fill();
 
-      // Subtle hex grid line
-      ctx.strokeStyle = h.country ? 'rgba(30, 35, 40, 0.28)' : 'rgba(200, 225, 250, 0.14)';
-      ctx.lineWidth = 0.7;
+      // Subtle hex grid (lighter on sea, fine graphite on land)
+      ctx.strokeStyle = h.country ? 'rgba(35, 32, 26, 0.20)' : 'rgba(220, 238, 252, 0.18)';
+      ctx.lineWidth = 0.6;
       ctx.stroke();
 
-      // Terrain glyphs
+      // Subtle desert stipple (keeps country hue visible)
+      if (h.terrain === 'DESERT') {
+        ctx.fillStyle = 'rgba(182, 148, 86, 0.22)';
+        ctx.fillRect(h.x - 5, h.y - 2, 2.2, 1.2);
+        ctx.fillRect(h.x + 2, h.y + 3, 2.5, 1.2);
+        ctx.fillRect(h.x - 1, h.y + 5, 1.8, 1.0);
+      }
+
+      // Refined terrain symbols (overlaid so country tint & borders stay readable)
       if (h.terrain === 'MOUNTAIN') {
-        ctx.fillStyle = '#5c544b';
-        ctx.beginPath();
-        ctx.moveTo(h.x, h.y - 7);
-        ctx.lineTo(h.x + 7, h.y + 5);
-        ctx.lineTo(h.x - 7, h.y + 5);
-        ctx.closePath();
+        ctx.save();
+        ctx.fillStyle = 'rgba(110, 96, 80, 0.22)';
+        traceHexPath(ctx, h.x, h.y, r - 0.8);
         ctx.fill();
-        ctx.fillStyle = '#dcd7d0';
-        ctx.beginPath();
-        ctx.moveTo(h.x, h.y - 7);
-        ctx.lineTo(h.x + 2.7, h.y - 2);
-        ctx.lineTo(h.x - 2.7, h.y - 2);
-        ctx.closePath();
-        ctx.fill();
-      } else if (h.terrain === 'FOREST') {
-        ctx.fillStyle = 'rgba(42, 74, 42, 0.58)';
-        for (const [dx, dy] of [[-4, 1], [4, 2], [0, -3]]) {
+        ctx.strokeStyle = 'rgba(58, 48, 38, 0.72)';
+        ctx.lineWidth = 1.0;
+        ctx.fillStyle = 'rgba(120, 106, 90, 0.68)';
+        // Twin alpine peaks
+        for (const [dx, dy, sc] of [[-3.5, 1.5, 0.78], [2.5, 0.5, 1.0]]) {
           ctx.beginPath();
-          ctx.moveTo(h.x + dx, h.y + dy - 4);
-          ctx.lineTo(h.x + dx + 3.2, h.y + dy + 2.5);
-          ctx.lineTo(h.x + dx - 3.2, h.y + dy + 2.5);
+          ctx.moveTo(h.x + dx, h.y + dy - 7 * sc);
+          ctx.lineTo(h.x + dx + 6 * sc, h.y + dy + 4 * sc);
+          ctx.lineTo(h.x + dx - 6 * sc, h.y + dy + 4 * sc);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Snow ridge highlight
+          ctx.fillStyle = 'rgba(244, 240, 232, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(h.x + dx, h.y + dy - 7 * sc);
+          ctx.lineTo(h.x + dx + 2.2 * sc, h.y + dy - 2.3 * sc);
+          ctx.lineTo(h.x + dx - 1.5 * sc, h.y + dy - 2.8 * sc);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = 'rgba(120, 106, 90, 0.68)';
+        }
+        ctx.restore();
+      } else if (h.terrain === 'FOREST') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(42, 82, 46, 0.22)';
+        traceHexPath(ctx, h.x, h.y, r - 0.8);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(38, 76, 40, 0.58)';
+        for (const [dx, dy] of [[-4.2, 2], [4.0, 2.5], [0, -2.8]]) {
+          ctx.beginPath();
+          ctx.moveTo(h.x + dx, h.y + dy - 4.5);
+          ctx.lineTo(h.x + dx + 3.0, h.y + dy + 2.2);
+          ctx.lineTo(h.x + dx - 3.0, h.y + dy + 2.2);
           ctx.closePath();
           ctx.fill();
         }
+        ctx.restore();
       } else if (h.terrain === 'MARSH') {
-        ctx.strokeStyle = 'rgba(55, 85, 65, 0.65)';
-        ctx.lineWidth = 1;
-        for (const dy of [-3, 0, 3]) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(54, 106, 92, 0.62)';
+        ctx.lineWidth = 1.05;
+        for (const [dx, dy] of [[-5, -2], [1, 1], [-3, 4]]) {
           ctx.beginPath();
-          ctx.moveTo(h.x - 5, h.y + dy);
-          ctx.lineTo(h.x + 5, h.y + dy);
+          ctx.moveTo(h.x + dx, h.y + dy);
+          ctx.lineTo(h.x + dx + 6, h.y + dy);
           ctx.stroke();
         }
+        ctx.fillStyle = 'rgba(62, 118, 96, 0.45)';
+        ctx.beginPath();
+        ctx.arc(h.x + 4, h.y - 3, 1.3, 0, Math.PI * 2);
+        ctx.arc(h.x - 4, h.y + 1, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
-    // Draw 1939 railway lines (distinct dashed style; Russian gauge slightly warmer brown)
+    // 2. Crisp coastlines along exact hex edges (dark ink border between land & water)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(28, 52, 74, 0.85)';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of this.map.coastEdges || []) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Crisp political country borders (makes every Balkan/Baltic/European nation distinct!)
+    ctx.save();
+    ctx.lineCap = 'round';
+    // Outer soft shadow for legibility
+    ctx.strokeStyle = 'rgba(255, 250, 235, 0.32)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of this.map.borderEdges || []) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+    // Crisp dark ink border
+    ctx.strokeStyle = 'rgba(54, 34, 24, 0.88)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of this.map.borderEdges || []) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Draw 1939 railway lines (distinct dashed style; Russian gauge slightly warmer brown)
     ctx.save();
     for (const edge of this.map.railEdges || []) {
       const path = edge.path;
       if (!path || path.length < 2) continue;
-      // Railbed line
       ctx.beginPath();
       ctx.moveTo(path[0].x, path[0].y);
       for (let i = 1; i < path.length; i++) {
         ctx.lineTo(path[i].x, path[i].y);
       }
       ctx.strokeStyle = edge.gauge === 'RUS'
-        ? 'rgba(110, 48, 38, 0.72)'
+        ? 'rgba(110, 42, 34, 0.78)'
         : edge.gauge === 'IBE'
-          ? 'rgba(95, 78, 30, 0.72)'
-          : 'rgba(38, 38, 42, 0.68)';
+          ? 'rgba(98, 74, 28, 0.78)'
+          : 'rgba(34, 34, 38, 0.72)';
       ctx.lineWidth = 2.0;
       ctx.setLineDash([]);
       ctx.stroke();
-      // Cross-tie ticks
-      ctx.strokeStyle = 'rgba(235, 232, 220, 0.55)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(245, 240, 224, 0.65)';
+      ctx.lineWidth = 1.3;
       ctx.setLineDash([2.2, 4.2]);
       ctx.stroke();
     }
     ctx.restore();
 
-    // Subtle regional labels positioned geographically
+    // 5. Country watermark labels (classic printed wargame feel)
     ctx.save();
-    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const [txt, lon, lat, sz] of COUNTRY_LABELS) {
+      const hc = lonLatToNearestHex(lon, lat);
+      const p = hexToPixel(hc.col, hc.row, this.map.radius);
+      ctx.font = `700 ${sz}px Georgia, "Times New Roman", serif`;
+      ctx.fillStyle = 'rgba(255, 250, 238, 0.35)';
+      ctx.fillText(txt, p.x + 0.6, p.y + 0.6);
+      ctx.fillStyle = 'rgba(36, 28, 22, 0.42)';
+      ctx.fillText(txt, p.x, p.y);
+    }
+    ctx.restore();
+
+    // 6. Regional sea labels (classic italic serif)
+    ctx.save();
+    ctx.font = 'italic 700 15px Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     const waterLabels = [
-      ['ATLANTIC OCEAN', -8.0, 46.5],
+      ['ATLANTIC OCEAN', -7.8, 46.5],
       ['NORTH SEA', 3.0, 56.5],
       ['MEDITERRANEAN SEA', 17.5, 35.2],
       ['BLACK SEA', 34.5, 43.2],
@@ -132,7 +211,7 @@ export class MapRenderer {
     for (const [txt, lon, lat] of waterLabels) {
       const hc = lonLatToNearestHex(lon, lat);
       const p = hexToPixel(hc.col, hc.row, this.map.radius);
-      ctx.fillStyle = 'rgba(210, 230, 250, 0.25)';
+      ctx.fillStyle = 'rgba(18, 40, 62, 0.36)';
       ctx.fillText(txt, p.x, p.y);
     }
     ctx.restore();
