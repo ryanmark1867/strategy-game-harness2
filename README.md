@@ -2,6 +2,17 @@
 
 A browser-based WW2 European theater hex-grid strategy game built with vanilla HTML, CSS, Canvas, and ES modules (no bundler or external dependencies).
 
+## Screenshots
+
+### Full European Theater (Sept 1939)
+![Europe Aflame2 full Europe hex map](screenshots/gameplay-map.png)
+
+### Central Europe — Square Counters & 1939 Railways (Break of Gauge)
+![Europe Aflame2 zoomed view of Central Europe counters and rail networks](screenshots/central-europe-zoom.png)
+
+### Start Screen (Scenarios & Major Powers)
+![Europe Aflame2 start screen modal](screenshots/start-screen.png)
+
 ## Overview
 
 - **Theater & Scale**: `82×63` pointy-top hex grid (`5,166` hexes) spanning **Trondheim** (north) to **Asyut, Egypt** (south) and the **coast off Portugal** (west) to the **Ural Mountains** (east). **Belgium** covers **7 hexes**. Inland polygon gaps are automatically flood-filled so no stray inland sea hexes appear.
