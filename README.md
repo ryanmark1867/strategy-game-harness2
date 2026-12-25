@@ -55,7 +55,15 @@ Special rules:
 - **Artillery (`ART`)**: Attacks adjacent enemy units (1 hex away) at **2× ATK**.
 - **Battleships (`BB`)**: Can attack naval units and enemy land units on **shore hexes**.
 
-## Running Locally
+## Running the Game
+
+### Running Online
+
+Play directly in your browser (no installation required):
+
+https://ryanmark1867.github.io/strategy-game-harness2/
+
+### Running Locally
 
 Requires [Node.js](https://nodejs.org/). No `npm install` is needed.
 
