@@ -92,14 +92,43 @@ function initStartModal() {
   }
 }
 
+const elSidebar = document.getElementById('sidebar');
+const elSidebarToggle = document.getElementById('btn-sidebar-toggle');
+const elSidebarArrow = document.getElementById('sidebar-toggle-arrow');
+
+function isMobileView() {
+  return window.innerWidth <= 780;
+}
+
+function setMobileSidebarCollapsed(collapsed) {
+  elSidebar.classList.toggle('collapsed', collapsed);
+  elSidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  elSidebarArrow.textContent = collapsed ? '▴' : '▾';
+  requestAnimationFrame(() => {
+    renderer.resize();
+    if (isMobileView()) renderer.fitToScreen();
+    renderer.draw(state, ui);
+  });
+}
+
+elSidebarToggle.addEventListener('click', () => {
+  setMobileSidebarCollapsed(!elSidebar.classList.contains('collapsed'));
+});
+
 function startGame() {
   state = createNewGame(map, selectedScenario, selectedPower);
   document.getElementById('modal-start').classList.add('hidden');
   document.getElementById('modal-victory').classList.add('hidden');
-  renderer.resize();
-  renderer.fitToScreen();
+  if (isMobileView()) {
+    setMobileSidebarCollapsed(true);
+  }
   recomputeHighlights();
   renderAll();
+  requestAnimationFrame(() => {
+    renderer.resize();
+    renderer.fitToScreen();
+    renderer.draw(state, ui);
+  });
   maybeRunAI();
 }
 
@@ -508,7 +537,7 @@ function zoomBy(factor, cx, cy) {
   const sy = cy !== undefined ? cy - rect.top : rect.height / 2;
   const wx = (sx - renderer.offsetX) / renderer.scale;
   const wy = (sy - renderer.offsetY) / renderer.scale;
-  const newScale = Math.max(0.38, Math.min(3.5, renderer.scale * factor));
+  const newScale = Math.max(0.14, Math.min(3.5, renderer.scale * factor));
   renderer.scale = newScale;
   renderer.offsetX = sx - wx * newScale;
   renderer.offsetY = sy - wy * newScale;
@@ -519,6 +548,65 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
 }, { passive: false });
+
+// Touch controls for mobile: single-finger pan/tap & two-finger pinch-zoom
+let touchState = null;
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    const t = e.touches[0];
+    touchState = {
+      mode: 'pan',
+      moved: false,
+      startX: t.clientX,
+      startY: t.clientY,
+      offsetX: renderer.offsetX,
+      offsetY: renderer.offsetY,
+    };
+  } else if (e.touches.length === 2) {
+    const [a, b] = e.touches;
+    touchState = {
+      mode: 'pinch',
+      dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+      midX: (a.clientX + b.clientX) / 2,
+      midY: (a.clientY + b.clientY) / 2,
+    };
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (!touchState) return;
+  if (e.touches.length === 1 && touchState.mode === 'pan') {
+    const t = e.touches[0];
+    const dx = t.clientX - touchState.startX;
+    const dy = t.clientY - touchState.startY;
+    if (Math.hypot(dx, dy) > 6) touchState.moved = true;
+    if (touchState.moved) {
+      e.preventDefault();
+      renderer.offsetX = touchState.offsetX + dx;
+      renderer.offsetY = touchState.offsetY + dy;
+      renderer.draw(state, ui);
+    }
+  } else if (e.touches.length === 2 && touchState.mode === 'pinch') {
+    e.preventDefault();
+    const [a, b] = e.touches;
+    const dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+    const midX = (a.clientX + b.clientX) / 2;
+    const midY = (a.clientY + b.clientY) / 2;
+    if (touchState.dist > 0) {
+      zoomBy(dist / touchState.dist, midX, midY);
+    }
+    touchState.dist = dist;
+    touchState.midX = midX;
+    touchState.midY = midY;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+  if (touchState && touchState.mode === 'pan' && !touchState.moved) {
+    handleLeftClick(touchState.startX, touchState.startY);
+  }
+  if (e.touches.length === 0) touchState = null;
+}, { passive: true });
 
 // Wire buttons
 document.getElementById('btn-start-game').addEventListener('click', startGame);
@@ -615,10 +703,24 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('resize', () => {
   renderer.resize();
+  if (isMobileView()) renderer.fitToScreen();
   renderer.draw(state, ui);
 });
 
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    renderer.resize();
+    renderer.fitToScreen();
+    renderer.draw(state, ui);
+  }, 150);
+});
+
 // Boot
+if (isMobileView()) {
+  elSidebar.classList.add('collapsed');
+  elSidebarToggle.setAttribute('aria-expanded', 'false');
+  elSidebarArrow.textContent = '▴';
+}
 initFeedbackUI(() => ({
   scenarioId: state.scenarioId,
   playerPower: state.playerPower,

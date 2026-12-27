@@ -51,8 +51,13 @@
         </div>
       </div>
 
-      <!-- Right Sidebar: Hex Stack Inspector & Combat Log -->
+      <!-- Right Sidebar (Desktop) / Bottom Drawer (Mobile): Hex Stack Inspector & Combat Log -->
       <aside id="sidebar">
+        <button id="btn-sidebar-toggle" class="sidebar-toggle-mobile" type="button" aria-expanded="true">
+          <span id="sidebar-toggle-label">Details &amp; Log</span>
+          <span id="sidebar-toggle-arrow">▾</span>
+        </button>
+        <div id="sidebar-content">
         <section class="panel" id="panel-hex">
           <div class="panel-header">
             <h2 id="hex-title">Select a Hex</h2>
@@ -83,6 +88,7 @@
           </div>
           <div id="log-list" class="log-list"></div>
         </section>
+        </div>
       </aside>
     </main>
 
