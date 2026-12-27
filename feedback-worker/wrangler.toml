@@ -1,0 +1,7 @@
+name = "europe-aflame2-feedback"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "ryanmark1867"
+GITHUB_REPO = "strategy-game-harness2"

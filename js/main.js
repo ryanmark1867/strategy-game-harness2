@@ -19,6 +19,7 @@ import {
 } from './engine.js';
 import { runAICombat, runAITurn } from './ai.js';
 import { MapRenderer } from './renderer.js';
+import { initFeedbackUI } from './feedback.js';
 
 const map = generateMap();
 console.info(`[Europe Aflame2] Map generated: ${map.cols}x${map.rows}, Belgium = ${map.belgiumCount} hexes.`);
@@ -618,6 +619,13 @@ window.addEventListener('resize', () => {
 });
 
 // Boot
+initFeedbackUI(() => ({
+  scenarioId: state.scenarioId,
+  playerPower: state.playerPower,
+  date: formatDate(state),
+  turn: state.turn,
+  phase: state.phase,
+}));
 initStartModal();
 renderer.resize();
 renderer.fitToScreen();

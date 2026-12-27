@@ -204,6 +204,42 @@
         </div>
       </div>
     </div>
+
+    <!-- Persistent, Discreet Feedback Button -->
+    <button id="btn-feedback" class="feedback-fab" type="button" title="Send anonymous feedback on Europe Aflame2">Feedback</button>
+
+    <!-- Feedback Modal -->
+    <div id="modal-feedback" class="modal-backdrop hidden">
+      <div class="modal modal-narrow">
+        <div class="modal-header">
+          <h2>Send Feedback</h2>
+          <button id="btn-feedback-close" class="modal-close" type="button">×</button>
+        </div>
+        <div class="modal-body fb-body">
+          <div class="fb-section">
+            <div class="fb-label">Type of feedback</div>
+            <div id="feedback-types" class="fb-type-group"></div>
+          </div>
+
+          <div id="feedback-details-section" class="fb-details hidden">
+            <div class="fb-section">
+              <div class="fb-label">Categories <span class="muted">(optional, pick any)</span></div>
+              <div id="feedback-categories" class="fb-cat-grid"></div>
+            </div>
+            <div class="fb-section">
+              <label class="fb-label" for="feedback-text">Details</label>
+              <textarea id="feedback-text" class="fb-textarea" rows="4" placeholder="Share details about the bug, idea, or feedback..."></textarea>
+            </div>
+          </div>
+
+          <div id="feedback-status" class="fb-status hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-feedback-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btn-feedback-submit" class="btn btn-primary" type="button" disabled>Submit</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
