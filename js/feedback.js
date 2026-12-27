@@ -10,7 +10,7 @@
 export const FEEDBACK_CONFIG = {
   repoOwner: 'ryanmark1867',
   repoName: 'strategy-game-harness2',
-  endpointUrl: '', // Set to your deployed anonymous-issue proxy URL to POST directly.
+  endpointUrl: 'https://europe-aflame2-feedback.ryanmark2014.workers.dev',
 };
 
 export const FEEDBACK_TYPES = [
