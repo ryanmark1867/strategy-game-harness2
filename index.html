@@ -212,31 +212,45 @@
     <div id="modal-feedback" class="modal-backdrop hidden">
       <div class="modal modal-narrow">
         <div class="modal-header">
-          <h2>Send Feedback</h2>
+          <h2 id="feedback-modal-title">Send Feedback</h2>
           <button id="btn-feedback-close" class="modal-close" type="button">×</button>
         </div>
-        <div class="modal-body fb-body">
-          <div class="fb-section">
-            <div class="fb-label">Type of feedback</div>
-            <div id="feedback-types" class="fb-type-group"></div>
-          </div>
-
-          <div id="feedback-details-section" class="fb-details hidden">
+        <div id="feedback-form-view">
+          <div class="modal-body fb-body">
             <div class="fb-section">
-              <div class="fb-label">Categories <span class="muted">(optional, pick any)</span></div>
-              <div id="feedback-categories" class="fb-cat-grid"></div>
+              <div class="fb-label">Type of feedback</div>
+              <div id="feedback-types" class="fb-type-group"></div>
             </div>
-            <div class="fb-section">
-              <label class="fb-label" for="feedback-text">Details</label>
-              <textarea id="feedback-text" class="fb-textarea" rows="4" placeholder="Share details about the bug, idea, or feedback..."></textarea>
-            </div>
-          </div>
 
-          <div id="feedback-status" class="fb-status hidden"></div>
+            <div id="feedback-details-section" class="fb-details hidden">
+              <div class="fb-section">
+                <div class="fb-label">Categories <span class="muted">(optional, pick any)</span></div>
+                <div id="feedback-categories" class="fb-cat-grid"></div>
+              </div>
+              <div class="fb-section">
+                <label class="fb-label" for="feedback-text">Details</label>
+                <textarea id="feedback-text" class="fb-textarea" rows="4" placeholder="Share details about the bug, idea, or feedback..."></textarea>
+              </div>
+            </div>
+
+            <div id="feedback-status" class="fb-status hidden"></div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-feedback-cancel" class="btn btn-secondary" type="button">Cancel</button>
+            <button id="btn-feedback-submit" class="btn btn-primary" type="button" disabled>Submit</button>
+          </div>
         </div>
-        <div class="modal-footer">
-          <button id="btn-feedback-cancel" class="btn btn-secondary" type="button">Cancel</button>
-          <button id="btn-feedback-submit" class="btn btn-primary" type="button" disabled>Submit</button>
+
+        <div id="feedback-confirm-view" class="hidden">
+          <div class="modal-body fb-confirm">
+            <div class="fb-check-circle" aria-hidden="true">✓</div>
+            <h3 class="fb-confirm-title">Thanks! Your feedback was submitted.</h3>
+            <p id="feedback-confirm-ref" class="fb-confirm-ref">Your anonymous report has been logged for review.</p>
+          </div>
+          <div class="modal-footer fb-confirm-footer">
+            <button id="btn-feedback-more" class="btn btn-secondary" type="button">Send More Feedback</button>
+            <button id="btn-feedback-done" class="btn btn-primary" type="button">Back to Game</button>
+          </div>
         </div>
       </div>
     </div>

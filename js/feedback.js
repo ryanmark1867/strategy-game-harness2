@@ -106,8 +106,14 @@ export async function submitFeedback(payload) {
 export function initFeedbackUI(getContext) {
   const btnOpen = document.getElementById('btn-feedback');
   const modal = document.getElementById('modal-feedback');
+  const modalTitle = document.getElementById('feedback-modal-title');
+  const formView = document.getElementById('feedback-form-view');
+  const confirmView = document.getElementById('feedback-confirm-view');
+  const confirmRef = document.getElementById('feedback-confirm-ref');
   const btnCancel = document.getElementById('btn-feedback-cancel');
   const btnSubmit = document.getElementById('btn-feedback-submit');
+  const btnMore = document.getElementById('btn-feedback-more');
+  const btnDone = document.getElementById('btn-feedback-done');
   const btnClose = document.getElementById('btn-feedback-close');
   const detailsSection = document.getElementById('feedback-details-section');
   const catGrid = document.getElementById('feedback-categories');
@@ -119,7 +125,7 @@ export function initFeedbackUI(getContext) {
 
   let selectedType = null;
 
-  // Populate type radio buttons
+  // Populate type buttons
   typeGroup.innerHTML = '';
   for (const t of FEEDBACK_TYPES) {
     const btn = document.createElement('button');
@@ -161,9 +167,22 @@ export function initFeedbackUI(getContext) {
     detailsSection.classList.add('hidden');
     btnSubmit.disabled = true;
     btnSubmit.textContent = 'Submit';
-    statusEl.classList.add('hidden');
-    statusEl.textContent = '';
     statusEl.className = 'fb-status hidden';
+    statusEl.textContent = '';
+    if (modalTitle) modalTitle.textContent = 'Send Feedback';
+    if (formView) formView.classList.remove('hidden');
+    if (confirmView) confirmView.classList.add('hidden');
+  }
+
+  function showConfirmation(issueNumber) {
+    if (modalTitle) modalTitle.textContent = 'Feedback Sent';
+    if (confirmRef) {
+      confirmRef.textContent = issueNumber
+        ? `Your anonymous feedback has been logged as issue #${issueNumber}.`
+        : 'Your anonymous feedback has been logged for review.';
+    }
+    if (formView) formView.classList.add('hidden');
+    if (confirmView) confirmView.classList.remove('hidden');
   }
 
   function openModal() {
@@ -178,6 +197,8 @@ export function initFeedbackUI(getContext) {
 
   btnOpen.addEventListener('click', openModal);
   btnCancel.addEventListener('click', closeModal);
+  if (btnDone) btnDone.addEventListener('click', closeModal);
+  if (btnMore) btnMore.addEventListener('click', resetModal);
   if (btnClose) btnClose.addEventListener('click', closeModal);
 
   btnSubmit.addEventListener('click', async () => {
@@ -189,29 +210,24 @@ export function initFeedbackUI(getContext) {
 
     btnSubmit.disabled = true;
     btnSubmit.textContent = 'Submitting…';
-    statusEl.className = 'fb-status';
-    statusEl.classList.remove('hidden');
+    statusEl.className = 'fb-status hidden';
+    statusEl.textContent = '';
 
     try {
       const result = await submitFeedback(payload);
       if (result.mode === 'created') {
-        const ref = result.number ? ` (#${result.number})` : '';
-        statusEl.classList.add('ok');
-        statusEl.textContent = `Thanks! Your anonymous feedback has been submitted${ref}.`;
-        btnSubmit.textContent = 'Submitted';
+        showConfirmation(result.number);
       } else {
-        // Relay not configured yet: copy feedback cleanly so users without GitHub can still share it,
-        // and optionally offer the GitHub issue link for users who do have an account.
         if (navigator.clipboard?.writeText) {
           navigator.clipboard.writeText(`${payload.title}\n\n${payload.body}`).catch(() => {});
         }
-        statusEl.classList.add('info');
+        statusEl.className = 'fb-status info';
         statusEl.innerHTML = `Anonymous submission relay isn't configured yet (see <code>feedback-worker/README.md</code>). Your feedback was copied to your clipboard. If you have a GitHub account, you can also <a href="${result.url}" target="_blank" rel="noopener">submit it on GitHub</a>.`;
         btnSubmit.textContent = 'Submit';
         btnSubmit.disabled = false;
       }
     } catch (err) {
-      statusEl.classList.add('err');
+      statusEl.className = 'fb-status err';
       statusEl.textContent = `Could not submit feedback: ${err.message}`;
       btnSubmit.textContent = 'Submit';
       btnSubmit.disabled = false;
