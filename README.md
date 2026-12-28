@@ -73,6 +73,10 @@ npm start
 
 Open `http://localhost:8080` in your browser (press `F11` for full screen).
 
+## Demo Video
+
+[![Europe Aflame - Alternate Version Demo](https://img.youtube.com/vi/4Ja884ayNGE/maxresdefault.jpg)](https://youtu.be/4Ja884ayNGE)
+
 ## Project Structure
 
 ```text
